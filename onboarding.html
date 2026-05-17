@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F5F3EE">
+<title>JOMO — Vamos te conhecer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FBFAF6;
+    --ink: #2A2A2A;
+    --ink-soft: #5C5C57;
+    --ink-mute: #9A968C;
+    --line: #E5E1D6;
+    --line-soft: #EFEBE0;
+    --accent: #6B7F5C;
+    --accent-soft: #E8EBE0;
+    --accent-deep: #4F6244;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', -apple-system, system-ui, sans-serif;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+  }
+
+  /* ─── Topbar com brand + progresso ─── */
+  .topbar {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 24px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .topbar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .step-counter {
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-counter .current {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+
+  /* ─── Progress bar segmentada ─── */
+  .progress {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .progress-seg {
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-seg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .progress-seg.done::after { transform: translateX(0); }
+  .progress-seg.current::after { transform: translateX(0); }
+
+  /* ─── Container principal ─── */
+  .main {
+    width: 100%;
+    max-width: 480px;
+    flex: 1;
+    padding: 24px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+  }
+
+  /* ─── Step container (cada tela) ─── */
+  .step {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    gap: 24px;
+    animation: stepIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .step.active { display: flex; }
+
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-pre {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+
+  .step-title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .step-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-deep);
+  }
+
+  .step-sub {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+  }
+
+  .step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  /* ─── Tela 1: Boas-vindas ─── */
+  .welcome-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex: 1;
+    gap: 24px;
+    padding: 16px 0;
+  }
+
+  .welcome-mark {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--accent-deep);
+  }
+
+  .welcome-title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .welcome-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-deep);
+  }
+
+  .welcome-body {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 340px;
+  }
+
+  /* ─── Slider de horas ─── */
+  .hours-display {
+    display: flex;
+    align-items: baseline;
+    font-family: var(--serif);
+    color: var(--ink);
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .hours-display .num {
+    font-size: 60px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hours-display .sep {
+    font-size: 46px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    margin: 0 4px;
+  }
+
+  .hours-display .min {
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hours-display .unit {
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--ink-mute);
+    letter-spacing: 0.04em;
+    margin-left: 12px;
+  }
+
+  .slider-wrap { position: relative; padding: 16px 0 26px; }
+
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 4px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(107,127,92,0.25);
+    cursor: grab;
+    transition: transform 0.15s ease;
+  }
+
+  .slider::-webkit-slider-thumb:active { transform: scale(1.1); cursor: grabbing; }
+
+  .slider::-moz-range-thumb {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 4px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(107,127,92,0.25);
+    cursor: grab;
+  }
+
+  .slider-ticks {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ─── Opções checkbox (multi-select) ─── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.1s ease;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .option:hover { border-color: var(--line); }
+  .option:active { transform: scale(0.99); }
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .option input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--ink-mute);
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+
+  .option input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .option input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 4px;
+    height: 9px;
+    border: solid var(--bg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .option .name { flex: 1; }
+
+  .option .badge {
+    font-size: 11px;
+    color: var(--ink-mute);
+    font-family: var(--serif);
+    font-style: italic;
+  }
+
+  /* ─── Campo "adicionar outra" ─── */
+  .add-other {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .add-other input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .add-other input:focus { border-color: var(--accent); }
+  .add-other input::placeholder { color: var(--ink-mute); }
+
+  .add-other button {
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0 18px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .add-other button:hover { background: #1a1a1a; }
+  .add-other button:disabled {
+    background: var(--line);
+    color: var(--ink-mute);
+    cursor: not-allowed;
+  }
+
+  /* ─── Tela 5: hora do lembrete ─── */
+  .time-display {
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .time-display .time {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 60px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time-display .time-meaning {
+    margin-top: 8px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  /* ─── Tela final: resumo ─── */
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line-soft);
+    gap: 12px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+
+  .summary-key {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .summary-val {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: right;
+    letter-spacing: -0.005em;
+  }
+
+  /* ─── Bottom bar com botões ─── */
+  .step-footer {
+    padding: 14px 24px 24px;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+    background: var(--bg);
+    border-top: 1px solid transparent;
+  }
+
+  .btn-back {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    border-radius: var(--radius-sm);
+    padding: 15px 18px;
+    font-family: var(--sans);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-back:hover { border-color: var(--ink-mute); color: var(--ink); }
+
+  .btn-next {
+    flex: 1;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 15px 18px;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease, transform 0.1s ease;
+  }
+
+  .btn-next:hover { background: #1a1a1a; }
+  .btn-next:active { transform: scale(0.99); }
+  .btn-next:disabled {
+    background: var(--line);
+    color: var(--ink-mute);
+    cursor: not-allowed;
+  }
+
+  /* ─── Loading final ─── */
+  .loading-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 200;
+  }
+
+  .loading-screen.show { display: flex; }
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-screen .label {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───── Topbar com progresso ───── -->
+<div class="topbar">
+  <div class="topbar-row">
+    <span class="brand">JOMO</span>
+    <span class="step-counter">
+      <span class="current" id="stepNum">1</span> de 6
+    </span>
+  </div>
+  <div class="progress" id="progress">
+    <div class="progress-seg"></div>
+    <div class="progress-seg"></div>
+    <div class="progress-seg"></div>
+    <div class="progress-seg"></div>
+    <div class="progress-seg"></div>
+    <div class="progress-seg"></div>
+  </div>
+</div>
+
+<!-- ───── Steps ───── -->
+<div class="main">
+
+  <!-- STEP 1: Boas-vindas -->
+  <div class="step active" data-step="1">
+    <div class="welcome-content">
+      <span class="welcome-mark">i.</span>
+      <h1 class="welcome-title">Bem-vindo<br>ao <em>JOMO</em>.</h1>
+      <p class="welcome-body">Antes de começar, alguns passos pra entendermos seu ritmo. Sem pressa.</p>
+    </div>
+  </div>
+
+  <!-- STEP 2: Tempo de tela hoje -->
+  <div class="step" data-step="2">
+    <div class="step-header">
+      <span class="step-pre">Calibração</span>
+      <h2 class="step-title">Quanto tempo em <em>telas hoje?</em></h2>
+      <p class="step-sub">Não precisa ser exato. É só pra começarmos com um ponto de partida.</p>
+    </div>
+    <div class="step-body">
+      <div class="hours-display">
+        <span class="num" id="hoursNum">4</span>
+        <span class="sep">:</span>
+        <span class="min" id="hoursMin">30</span>
+        <span class="unit">horas</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" min="0" max="720" step="15" value="270" class="slider" id="hoursSlider">
+        <div class="slider-ticks">
+          <span>0h</span><span>3h</span><span>6h</span><span>9h</span><span>12h</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: O que tira o foco -->
+  <div class="step" data-step="3">
+    <div class="step-header">
+      <span class="step-pre">O Inimigo</span>
+      <h2 class="step-title">O que mais te <em>tira o foco?</em></h2>
+      <p class="step-sub">Pode marcar quantos quiser. Esses são os apps que vamos enfrentar juntos.</p>
+    </div>
+    <div class="step-body">
+      <div class="options" id="distractions">
+        <label class="option">
+          <input type="checkbox" value="Instagram">
+          <span class="name">Instagram</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="TikTok">
+          <span class="name">TikTok</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="YouTube">
+          <span class="name">YouTube</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="X / Twitter">
+          <span class="name">X / Twitter</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Jogos no celular">
+          <span class="name">Jogos no celular</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="WhatsApp">
+          <span class="name">WhatsApp</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Outros">
+          <span class="name">Outros</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Atividades -->
+  <div class="step" data-step="4">
+    <div class="step-header">
+      <span class="step-pre">O Tempo Liberado</span>
+      <h2 class="step-title">Como você quer <em>viver esse tempo?</em></h2>
+      <p class="step-sub">Escolha pelo menos duas. Você poderá começar uma sessão de cada uma no app.</p>
+    </div>
+    <div class="step-body">
+      <div class="options" id="activities">
+        <label class="option">
+          <input type="checkbox" value="Ler um livro">
+          <span class="name">Ler um livro</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Estudar">
+          <span class="name">Estudar</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Tempo com a família">
+          <span class="name">Tempo com a família</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Caminhar sem fone">
+          <span class="name">Caminhar sem fone</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Cozinhar">
+          <span class="name">Cozinhar</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Praticar esporte">
+          <span class="name">Praticar esporte</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Tocar ou ouvir música">
+          <span class="name">Tocar ou ouvir música</span>
+        </label>
+        <label class="option">
+          <input type="checkbox" value="Meditar">
+          <span class="name">Meditar</span>
+        </label>
+      </div>
+      <div class="add-other">
+        <input type="text" id="customActivityInput" placeholder="Adicionar outra atividade..." maxlength="40">
+        <button type="button" id="addActivityBtn" disabled>Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: Hora do lembrete -->
+  <div class="step" data-step="5">
+    <div class="step-header">
+      <span class="step-pre">O Lembrete</span>
+      <h2 class="step-title">A que horas você quer <em>ser lembrado?</em></h2>
+      <p class="step-sub">No fim do dia, o JOMO vai te perguntar como foi. Escolha um horário tranquilo.</p>
+    </div>
+    <div class="step-body">
+      <div class="time-display">
+        <div class="time" id="reminderTime">20:00</div>
+        <div class="time-meaning" id="reminderMeaning">Antes de dormir, depois da rotina.</div>
+      </div>
+      <div class="slider-wrap" style="margin-top:24px;">
+        <input type="range" min="19" max="23" step="0.5" value="20" class="slider" id="reminderSlider">
+        <div class="slider-ticks">
+          <span>19h</span><span>20h</span><span>21h</span><span>22h</span><span>23h</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: Pronto -->
+  <div class="step" data-step="6">
+    <div class="step-header">
+      <span class="step-pre">Pronto</span>
+      <h2 class="step-title">Tudo certo.<br>Sua jornada começa <em>hoje</em>.</h2>
+      <p class="step-sub">Esses são os ajustes que faremos juntos. Você pode mudar no app a qualquer hora.</p>
+    </div>
+    <div class="step-body">
+      <div class="summary-card">
+        <div class="summary-row">
+          <span class="summary-key">Tempo de telas</span>
+          <span class="summary-val" id="sumHours">4h30/dia</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">Meta para hoje</span>
+          <span class="summary-val" id="sumTarget">3h45/dia</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">Tempo recuperado</span>
+          <span class="summary-val" id="sumRecovered">45 min/dia</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">Lembrete</span>
+          <span class="summary-val" id="sumReminder">20:00</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">Atividades</span>
+          <span class="summary-val" id="sumActivities">2 escolhidas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ───── Footer com botões ───── -->
+<div class="step-footer">
+  <button class="btn-back" id="btnBack" style="display:none;">Voltar</button>
+  <button class="btn-next" id="btnNext">Vamos lá</button>
+</div>
+
+<!-- Loading -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="spinner"></div>
+  <p class="label">Preparando seu app...</p>
+</div>
+
+<script>
+  // ═══════════════════════════════════════════
+  // GUARD: precisa estar logado pra estar aqui
+  // ═══════════════════════════════════════════
+  let user = null;
+  try {
+    user = JSON.parse(localStorage.getItem('jomo_user') || 'null');
+  } catch(e) {}
+  if (!user || !user.email) {
+    window.location.replace('login.html');
+  }
+
+  // Se já fez onboarding, vai direto pro app
+  if (localStorage.getItem('jomo_onboarded') === 'true') {
+    window.location.replace('app.html');
+  }
+
+  // ═══════════════════════════════════════════
+  // ESTADO
+  // ═══════════════════════════════════════════
+  const TOTAL_STEPS = 6;
+  let currentStep = 1;
+  const answers = {
+    hoursPerDay: 270,        // min
+    distractions: [],
+    activities: [],
+    customActivities: [],
+    reminderHour: 20,        // hh
+    reminderMin: 0
+  };
+
+  // ═══════════════════════════════════════════
+  // HELPERS
+  // ═══════════════════════════════════════════
+  function fmtHM(totalMin) {
+    const h = Math.floor(totalMin / 60);
+    const m = Math.round(totalMin % 60);
+    if (h === 0) return m + ' min';
+    if (m === 0) return h + 'h';
+    return h + 'h' + String(m).padStart(2,'0');
+  }
+
+  function calcTarget(consumeMin) {
+    if (consumeMin <= 120) return consumeMin;
+    if (consumeMin >= 480) return consumeMin - 120;
+    const reduction = Math.max(15, Math.round(consumeMin * 0.15 / 15) * 15);
+    return consumeMin - reduction;
+  }
+
+  // ═══════════════════════════════════════════
+  // NAVEGAÇÃO
+  // ═══════════════════════════════════════════
+  const stepNum = document.getElementById('stepNum');
+  const btnBack = document.getElementById('btnBack');
+  const btnNext = document.getElementById('btnNext');
+  const progressSegs = document.querySelectorAll('.progress-seg');
+
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector(`.step[data-step="${n}"]`).classList.add('active');
+
+    stepNum.textContent = n;
+    btnBack.style.display = n === 1 ? 'none' : 'block';
+
+    // Botão "next" muda de texto no fim
+    if (n === TOTAL_STEPS) {
+      btnNext.textContent = 'Entrar no app';
+    } else if (n === 1) {
+      btnNext.textContent = 'Vamos lá';
+    } else {
+      btnNext.textContent = 'Continuar';
+    }
+
+    // Progresso
+    progressSegs.forEach((seg, i) => {
+      seg.classList.remove('done', 'current');
+      if (i < n - 1) seg.classList.add('done');
+      if (i === n - 1) seg.classList.add('current');
+    });
+
+    // Validação inicial pro botão Next
+    updateNextEnabled();
+
+    // Atualiza resumo se entrou na tela 6
+    if (n === 6) updateSummary();
+
+    // Scroll pro topo
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateNextEnabled() {
+    let enabled = true;
+    if (currentStep === 4) {
+      // Atividades: mínimo 2
+      enabled = answers.activities.length + answers.customActivities.length >= 2;
+    }
+    btnNext.disabled = !enabled;
+  }
+
+  btnNext.addEventListener('click', () => {
+    if (btnNext.disabled) return;
+    if (currentStep === TOTAL_STEPS) {
+      finish();
+    } else {
+      currentStep++;
+      showStep(currentStep);
+    }
+  });
+
+  btnBack.addEventListener('click', () => {
+    if (currentStep > 1) {
+      currentStep--;
+      showStep(currentStep);
+    }
+  });
+
+  // ═══════════════════════════════════════════
+  // STEP 2: Slider de horas
+  // ═══════════════════════════════════════════
+  const hoursSlider = document.getElementById('hoursSlider');
+  const hoursNum = document.getElementById('hoursNum');
+  const hoursMin = document.getElementById('hoursMin');
+
+  hoursSlider.addEventListener('input', () => {
+    const total = parseInt(hoursSlider.value, 10);
+    answers.hoursPerDay = total;
+    hoursNum.textContent = Math.floor(total / 60);
+    hoursMin.textContent = String(total % 60).padStart(2, '0');
+  });
+
+  // ═══════════════════════════════════════════
+  // STEP 3 e 4: Multi-select genérico
+  // ═══════════════════════════════════════════
+  function bindMultiSelect(containerId, answerKey) {
+    const container = document.getElementById(containerId);
+    container.addEventListener('change', (e) => {
+      if (e.target.type !== 'checkbox') return;
+      const label = e.target.closest('.option');
+      const val = e.target.value;
+
+      if (e.target.checked) {
+        if (!answers[answerKey].includes(val)) answers[answerKey].push(val);
+        label.classList.add('selected');
+      } else {
+        answers[answerKey] = answers[answerKey].filter(v => v !== val);
+        label.classList.remove('selected');
+      }
+      updateNextEnabled();
+    });
+  }
+
+  bindMultiSelect('distractions', 'distractions');
+  bindMultiSelect('activities', 'activities');
+
+  // ─── Adicionar atividade customizada
+  const customActivityInput = document.getElementById('customActivityInput');
+  const addActivityBtn = document.getElementById('addActivityBtn');
+
+  customActivityInput.addEventListener('input', () => {
+    addActivityBtn.disabled = customActivityInput.value.trim().length < 2;
+  });
+
+  customActivityInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!addActivityBtn.disabled) addActivityBtn.click();
+    }
+  });
+
+  addActivityBtn.addEventListener('click', () => {
+    const val = customActivityInput.value.trim();
+    if (val.length < 2) return;
+    if (answers.customActivities.includes(val)) return;
+    if (answers.activities.includes(val)) return;
+    if (answers.customActivities.length >= 4) return; // limite suave
+
+    answers.customActivities.push(val);
+
+    // Cria nova .option na lista, já marcada
+    const container = document.getElementById('activities');
+    const label = document.createElement('label');
+    label.className = 'option selected';
+    label.innerHTML = `
+      <input type="checkbox" value="${val.replace(/"/g, '&quot;')}" checked>
+      <span class="name">${val}</span>
+      <span class="badge">criado</span>
+    `;
+    container.appendChild(label);
+
+    // Trata desmarcar a customizada (remove do array tanto activities quanto customActivities)
+    label.querySelector('input').addEventListener('change', (e) => {
+      if (!e.target.checked) {
+        answers.customActivities = answers.customActivities.filter(v => v !== val);
+        label.remove();
+        updateNextEnabled();
+      }
+    });
+
+    customActivityInput.value = '';
+    addActivityBtn.disabled = true;
+    updateNextEnabled();
+  });
+
+  // ═══════════════════════════════════════════
+  // STEP 5: Slider de horário do lembrete
+  // ═══════════════════════════════════════════
+  const reminderSlider = document.getElementById('reminderSlider');
+  const reminderTime = document.getElementById('reminderTime');
+  const reminderMeaning = document.getElementById('reminderMeaning');
+
+  function meaningOfHour(h) {
+    if (h < 19.5) return 'Pode ser cedo demais — você ainda está no ritmo do dia.';
+    if (h < 20.5) return 'Antes de dormir, depois da rotina.';
+    if (h < 21.5) return 'Depois do jantar, num momento mais calmo.';
+    if (h < 22.5) return 'Fim de noite, hora de balanço.';
+    return 'Bem tarde — só registre se ainda estiver bem acordado.';
+  }
+
+  reminderSlider.addEventListener('input', () => {
+    const raw = parseFloat(reminderSlider.value);
+    const h = Math.floor(raw);
+    const m = (raw % 1 === 0.5) ? 30 : 0;
+    answers.reminderHour = h;
+    answers.reminderMin = m;
+    reminderTime.textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+    reminderMeaning.textContent = meaningOfHour(raw);
+  });
+
+  // ═══════════════════════════════════════════
+  // STEP 6: Resumo dinâmico
+  // ═══════════════════════════════════════════
+  function updateSummary() {
+    const hours = answers.hoursPerDay;
+    const target = calcTarget(hours);
+    const recovered = hours - target;
+    const totalActs = answers.activities.length + answers.customActivities.length;
+
+    document.getElementById('sumHours').textContent = fmtHM(hours) + '/dia';
+    document.getElementById('sumTarget').textContent = fmtHM(target) + '/dia';
+
+    if (recovered > 0) {
+      document.getElementById('sumRecovered').textContent = fmtHM(recovered) + '/dia';
+    } else {
+      document.getElementById('sumRecovered').textContent = 'já no ritmo';
+    }
+
+    document.getElementById('sumReminder').textContent =
+      String(answers.reminderHour).padStart(2,'0') + ':' + String(answers.reminderMin).padStart(2,'0');
+
+    document.getElementById('sumActivities').textContent =
+      totalActs + (totalActs === 1 ? ' escolhida' : ' escolhidas');
+  }
+
+  // ═══════════════════════════════════════════
+  // FINALIZAR
+  // ═══════════════════════════════════════════
+  function finish() {
+    // Salva tudo no localStorage
+    const allActivities = [...answers.activities, ...answers.customActivities];
+
+    const onboardingData = {
+      hoursPerDayInitial: answers.hoursPerDay,
+      distractions: answers.distractions,
+      activities: allActivities,
+      reminderHour: answers.reminderHour,
+      reminderMin: answers.reminderMin,
+      completedAt: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem('jomo_onboarding', JSON.stringify(onboardingData));
+      localStorage.setItem('jomo_onboarded', 'true');
+    } catch(e) {
+      console.warn('localStorage indisponível');
+    }
+
+    // Loading
+    document.getElementById('loadingScreen').classList.add('show');
+    setTimeout(() => {
+      window.location.href = 'app.html';
+    }, 1100);
+  }
+
+  // ═══════════════════════════════════════════
+  // INIT
+  // ═══════════════════════════════════════════
+  showStep(1);
+</script>
+</body>
+</html>

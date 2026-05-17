@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F5F3EE">
+<title>JOMO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FBFAF6;
+    --ink: #2A2A2A;
+    --ink-soft: #5C5C57;
+    --ink-mute: #9A968C;
+    --line: #E5E1D6;
+    --line-soft: #EFEBE0;
+    --accent: #6B7F5C;
+    --accent-soft: #E8EBE0;
+    --accent-deep: #4F6244;
+    --warn-soft: #F2EBDD;
+    --warn-deep: #8C6738;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', -apple-system, system-ui, sans-serif;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 28px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ─── Topbar ─── */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .menu-btn {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    padding: 8px;
+    margin: -8px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ─── Header ─── */
+  .header { display: flex; flex-direction: column; gap: 6px; }
+
+  .day-label {
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .greeting {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .greeting em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-deep);
+  }
+
+  .day-count {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .day-count .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ─── Cards genéricos ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  .card .tag {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .card.curio p {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* ─── Card de registro (noite/manhã/segunda) ─── */
+  .registro-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .registro-card.late { border-color: rgba(140,103,56,0.25); background: var(--warn-soft); }
+
+  /* Card semanal: borda lateral acentuada + tag de contexto */
+  .registro-card.weekly {
+    border-left: 3px solid var(--accent);
+    padding-left: 19px; /* 22 - 3 */
+  }
+
+  .registro-context-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    font-weight: 600;
+    margin-bottom: -8px;
+  }
+
+  .registro-context-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* 7 traços representando os dias da semana */
+  .week-marks {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .week-marks span {
+    flex: 1;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.35;
+    border-radius: 2px;
+  }
+
+  .week-marks span.filled { opacity: 1; }
+
+  .week-marks-labels {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--ink-mute);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .week-marks-labels span {
+    flex: 1;
+    text-align: center;
+  }
+
+  /* Variante semanal do card de meta vigente */
+  .meta-card.weekly {
+    border-left: 3px solid var(--accent-deep);
+    padding-left: 19px;
+  }
+
+  /* Progresso semanal: 7 pontos */
+  .week-progress {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(79,98,68,0.15);
+  }
+
+  /* ─── Comparação semana atual vs anterior ─── */
+  .week-compare {
+    margin-top: 4px;
+    padding: 16px 0 4px;
+    border-top: 1px solid rgba(79,98,68,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .compare-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .compare-row .compare-label {
+    letter-spacing: 0.02em;
+  }
+
+  .compare-row .compare-val {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .compare-delta {
+    margin-top: 4px;
+    align-self: flex-end;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+  }
+
+  .compare-delta.better { color: var(--accent-deep); }
+  .compare-delta.worse { color: var(--warn-deep); }
+  .compare-delta.neutral { color: var(--ink-mute); font-style: italic; font-size: 13px; }
+
+  .compare-note {
+    margin-top: 4px;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--ink-mute);
+    font-family: var(--serif);
+  }
+
+  .week-progress .progress-key {
+    font-size: 12px;
+    color: var(--accent-deep);
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .week-progress .progress-key .avg {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .week-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .week-dot-cell {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .week-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .week-dot.done { background: var(--accent); }
+  .week-dot.over { background: var(--accent); opacity: 0.35; }
+  .week-dot.today {
+    background: transparent;
+    border: 2px solid var(--accent-deep);
+  }
+
+  .week-dots-labels {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--ink-mute);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .week-dots-labels span {
+    flex: 1;
+    text-align: center;
+  }
+
+  /* Linha tracejada no gráfico */
+  .projection-chart .line-projected {
+    fill: none;
+    stroke: var(--accent-deep);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 4 4;
+    opacity: 0.55;
+  }
+
+  .projection-chart .line-real {
+    fill: none;
+    stroke: var(--accent-deep);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .projection-chart .dot-real {
+    fill: var(--accent-deep);
+  }
+
+  .registro-title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .registro-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-deep);
+  }
+
+  .registro-card.late .registro-title em { color: var(--warn-deep); }
+
+  .registro-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: -10px;
+  }
+
+  .hours-display {
+    display: flex;
+    align-items: baseline;
+    font-family: var(--serif);
+    color: var(--ink);
+  }
+
+  .hours-display .num {
+    font-size: 56px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hours-display .sep {
+    font-size: 42px;
+    color: var(--ink-soft);
+    font-weight: 300;
+    margin: 0 4px;
+  }
+
+  .hours-display .min {
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hours-display .unit {
+    font-size: 13px;
+    font-family: var(--sans);
+    color: var(--ink-mute);
+    letter-spacing: 0.04em;
+    margin-left: 10px;
+  }
+
+  .slider-wrap { position: relative; padding: 4px 0 22px; }
+
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 4px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(107,127,92,0.25);
+    cursor: grab;
+    transition: transform 0.15s ease;
+  }
+
+  .slider::-webkit-slider-thumb:active { transform: scale(1.1); }
+
+  .slider::-moz-range-thumb {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 4px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(107,127,92,0.25);
+    cursor: grab;
+  }
+
+  .slider-ticks {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .submit-btn {
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+  }
+
+  .submit-btn:hover { background: #1a1a1a; }
+  .submit-btn:active { transform: scale(0.99); }
+
+  /* ─── Card de meta vigente (modo passivo) ─── */
+  .meta-card {
+    background: var(--accent-soft);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .meta-card .tag {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+
+  .meta-card .meta-line {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .meta-card .meta-line strong {
+    font-weight: 500;
+    font-style: italic;
+    color: var(--accent-deep);
+  }
+
+  /* ─── Gráfico de projeção 1% ─── */
+  .projection {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(79,98,68,0.15);
+  }
+
+  .projection .key {
+    font-size: 12px;
+    color: var(--accent-deep);
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+
+  .projection-chart {
+    width: 100%;
+    height: 110px;
+    overflow: visible;
+  }
+
+  .projection-chart .line {
+    fill: none;
+    stroke: var(--accent-deep);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .projection-chart .area {
+    fill: rgba(79,98,68,0.08);
+  }
+
+  .projection-chart .axis-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    fill: var(--ink-mute);
+    letter-spacing: 0.04em;
+  }
+
+  .projection-chart .endpoint {
+    fill: var(--accent-deep);
+  }
+
+  .projection-summary {
+    margin-top: 10px;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .projection-summary strong {
+    font-weight: 500;
+    font-style: normal;
+    color: var(--accent-deep);
+  }
+
+  /* ─── Tempo até alvo (com fórmula discreta) ─── */
+  .time-to-target {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(79,98,68,0.15);
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .time-to-target strong {
+    font-weight: 500;
+    font-style: normal;
+    color: var(--accent-deep);
+  }
+
+  .time-to-target .formula {
+    display: block;
+    margin-top: 6px;
+    font-family: 'Courier New', monospace;
+    font-style: normal;
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.02em;
+  }
+
+  /* ─── Atividades ─── */
+  .activities { display: flex; flex-direction: column; gap: 12px; }
+
+  .activities .section-title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 19px;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+
+  .activities .section-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: -8px;
+    margin-bottom: 6px;
+  }
+
+  .activity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s ease, transform 0.1s ease;
+    width: 100%;
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 15.5px;
+    color: var(--ink);
+  }
+
+  .activity:hover { border-color: var(--line); }
+  .activity:active { transform: scale(0.99); }
+
+  .activity .name { flex: 1; }
+
+  .activity .accumulated {
+    font-size: 12px;
+    color: var(--accent-deep);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .activity .arrow {
+    color: var(--ink-mute);
+    font-size: 18px;
+  }
+
+  .streak {
+    margin-top: 4px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.04em;
+  }
+
+  .streak .num {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+
+  /* ─── Notification banner ─── */
+  .notif-banner {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .notif-banner .accept {
+    background: none;
+    border: 1px solid var(--accent);
+    color: var(--accent-deep);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 11.5px;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .notif-banner .dismiss {
+    background: none;
+    border: none;
+    color: var(--ink-mute);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  /* ═══════ TELA DE SESSÃO ═══════ */
+  .session {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 56px 32px 48px;
+    z-index: 50;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .session.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .session-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .session-activity {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 22px;
+    color: var(--ink-soft);
+  }
+
+  .session-target {
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 500;
+  }
+
+  .session-target-note {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-mute);
+    text-align: center;
+    margin-top: 4px;
+    max-width: 280px;
+    line-height: 1.4;
+  }
+
+  .session-clock {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 86px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  @media (min-width: 480px) {
+    .session-clock { font-size: 110px; }
+  }
+
+  .session-status {
+    text-align: center;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    min-height: 50px;
+    padding: 0 12px;
+    transition: opacity 0.5s ease, color 0.5s ease;
+  }
+
+  .session-status.celebrate {
+    color: var(--accent-deep);
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .session-bottom {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .session-leave-btn {
+    background: none;
+    border: none;
+    color: var(--ink-mute);
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .session-leave-btn:hover { color: var(--ink-soft); }
+
+  .leave-confirm {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    width: 100%;
+    max-width: 360px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .leave-confirm.show { display: flex; }
+
+  .leave-confirm .prompt {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 15.5px;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .leave-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--ink);
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .leave-textarea:focus { border-color: var(--accent); }
+
+  .leave-hint {
+    font-size: 12px;
+    color: var(--ink-mute);
+    text-align: center;
+    min-height: 16px;
+    transition: color 0.2s ease, opacity 0.3s ease;
+    opacity: 0;
+  }
+
+  .leave-hint.visible { opacity: 1; }
+  .leave-hint.ready { color: var(--accent-deep); }
+
+  .leave-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .leave-actions button {
+    flex: 1;
+    padding: 14px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: none;
+    letter-spacing: 0.02em;
+    transition: opacity 0.2s ease;
+  }
+
+  .btn-cancel {
+    background: var(--surface);
+    color: var(--ink-soft);
+    border: 1px solid var(--line) !important;
+  }
+
+  .btn-confirm-leave {
+    background: var(--ink);
+    color: var(--bg);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .btn-confirm-leave.ready { opacity: 1; pointer-events: auto; }
+
+  /* ─── Toast ─── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 100;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ═══════ OVERLAY: SOBRE O MODELO ═══════ */
+  .about-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 42, 42, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    z-index: 60;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 24px 0;
+    animation: overlayFadeIn 0.3s ease;
+  }
+
+  .about-overlay.show { display: block; }
+
+  @keyframes overlayFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .about-sheet {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 32px 28px 24px;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+    animation: sheetIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .about-sheet {
+      border-radius: var(--radius);
+      margin: 0 16px;
+      padding: 28px 22px 20px;
+    }
+  }
+
+  .about-close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    background: none;
+    border: none;
+    color: var(--ink-mute);
+    font-size: 26px;
+    cursor: pointer;
+    padding: 4px 10px;
+    line-height: 1;
+    transition: color 0.2s ease;
+    font-family: var(--sans);
+  }
+
+  .about-close:hover { color: var(--ink); }
+
+  .about-header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .about-pre {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .about-title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .about-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-deep);
+  }
+
+  .about-sub {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .about-block {
+    margin-bottom: 32px;
+  }
+
+  .about-block:last-of-type { margin-bottom: 24px; }
+
+  .about-block-num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 26px;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .about-block-title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .about-block-text {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .about-block-text:last-child { margin-bottom: 0; }
+
+  .about-block-text strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .about-block-text em {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .formula-display {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-left: 3px solid var(--accent-deep);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+  }
+
+  .formula-display sub, .formula-display sup {
+    font-size: 0.7em;
+    color: var(--accent-deep);
+  }
+
+  .about-footer {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 12px;
+    color: var(--ink-mute);
+    line-height: 1.6;
+    font-family: var(--serif);
+    font-style: italic;
+  }
+
+  /* ─── Animações ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .topbar, .header, .registro-card, .meta-card, .curio, .activities, .streak, .notif-banner {
+    animation: fadeUp 0.6s ease backwards;
+  }
+  .topbar { animation-delay: 0s; }
+  .header { animation-delay: 0.05s; }
+  .registro-card, .meta-card, .notif-banner { animation-delay: 0.15s; }
+  .curio { animation-delay: 0.25s; }
+  .activities { animation-delay: 0.35s; }
+  .streak { animation-delay: 0.45s; }
+
+  @media (min-width: 480px) {
+    .app { padding: 40px 32px 56px; }
+    .greeting { font-size: 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="app" id="mainApp">
+
+  <div class="topbar">
+    <span class="brand">JOMO</span>
+    <button class="menu-btn" id="aboutBtn">o modelo</button>
+  </div>
+
+  <header class="header">
+    <span class="day-label" id="dateLabel"></span>
+    <h1 class="greeting" id="greeting"></h1>
+    <span class="day-count" id="dayCount">
+      <span class="dot"></span>
+      <span id="dayCountText">Dia 12 da sua jornada</span>
+    </span>
+  </header>
+
+  <!-- Banner de notificação (uma vez só) -->
+  <div class="notif-banner" id="notifBanner" style="display:none;">
+    <span style="flex:1;" id="notifBannerText">Permitir lembrete às 20h para registrar seu dia?</span>
+    <button class="accept" id="notifAccept">permitir</button>
+    <button class="dismiss" id="notifDismiss" aria-label="dispensar">×</button>
+  </div>
+
+  <!-- ─── Slot dinâmico: card de registro OU card de meta vigente ─── -->
+  <div id="dynamicSlot"></div>
+
+  <!-- Curiosidade (sempre visível) -->
+  <section class="card curio">
+    <span class="tag">Você sabia?</span>
+    <p>O FOMO não nasce do que você perde — nasce da ideia de que estão vivendo algo melhor sem você. Quase nunca é verdade.</p>
+  </section>
+
+  <!-- Atividades (sempre disponíveis) -->
+  <section class="activities">
+    <h2 class="section-title">Viva seu tempo agora</h2>
+    <p class="section-sub">Toque numa atividade para começar uma sessão.</p>
+
+    <div id="activitiesList">
+      <!-- Preenchido dinamicamente conforme dados do onboarding -->
+    </div>
+  </section>
+
+  <p class="streak" id="streakLine">
+    <span class="num" id="streakCurrent">0</span> dias consecutivos · seu melhor: <span class="num" id="streakBest">0</span>
+  </p>
+
+</main>
+
+<!-- ════════ TELA DE SESSÃO ════════ -->
+<div class="session" id="sessionScreen">
+
+  <div class="session-top">
+    <span class="session-activity" id="sessionActivity">Lendo um livro</span>
+    <span class="session-target" id="sessionTarget">META · 45 MIN</span>
+    <span class="session-target-note" id="sessionTargetNote"></span>
+  </div>
+
+  <div style="display:flex; flex-direction:column; align-items:center; gap:24px;">
+    <div class="session-clock" id="sessionClock">00:00</div>
+    <div class="session-status" id="sessionStatus">Você está vivendo seu tempo.</div>
+  </div>
+
+  <div class="session-bottom">
+    <button class="session-leave-btn" id="sessionLeaveBtn">terminar sessão</button>
+
+    <div class="leave-confirm" id="leaveConfirm">
+      <p class="prompt">Essa ação é realmente necessária<br>— ou o FOMO atacou?<br><span style="color:var(--ink-soft);">Seja sincero. Escreva abaixo.</span></p>
+      <textarea class="leave-textarea" id="leaveTextarea" placeholder="Vou..." maxlength="200"></textarea>
+      <p class="leave-hint" id="leaveHint">continue escrevendo...</p>
+      <div class="leave-actions">
+        <button class="btn-cancel" id="btnCancelLeave">voltar</button>
+        <button class="btn-confirm-leave" id="btnConfirmLeave">terminar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════ OVERLAY: SOBRE O MODELO ════════ -->
+<div class="about-overlay" id="aboutOverlay">
+  <div class="about-sheet">
+    <button class="about-close" id="aboutClose" aria-label="Fechar">×</button>
+
+    <header class="about-header">
+      <span class="about-pre">A matemática por trás</span>
+      <h2 class="about-title">O modelo do <em>JOMO</em></h2>
+      <p class="about-sub">Quatro fórmulas sustentam tudo o que você vê neste app.</p>
+    </header>
+
+    <section class="about-block">
+      <span class="about-block-num">i.</span>
+      <h3 class="about-block-title">A regra do 1%</h3>
+      <p class="about-block-text">Pequenas reduções diárias se acumulam como juros compostos. Se C₀ é o consumo inicial e r a taxa de redução diária:</p>
+      <div class="formula-display">C<sub>n</sub> = C<sub>0</sub> · (1 − r)<sup>n</sup></div>
+      <p class="about-block-text">Para r = 0,01, em 365 dias: <strong>1,01³⁶⁵ ≈ 37,78</strong>. Melhorar 1% por dia, durante um ano, torna o resultado 37 vezes melhor.</p>
+    </section>
+
+    <section class="about-block">
+      <span class="about-block-num">ii.</span>
+      <h3 class="about-block-title">A meta semanal</h3>
+      <p class="about-block-text">Função por partes que define a meta diária a partir do consumo atual <em>x</em>:</p>
+      <div class="formula-display">
+        <div>f(x) = x, &nbsp;&nbsp; se x ≤ 2h</div>
+        <div>f(x) = x − max(15min, 0,15x), &nbsp;&nbsp; se 2 &lt; x &lt; 8h</div>
+        <div>f(x) = x − 2h, &nbsp;&nbsp; se x ≥ 8h</div>
+      </div>
+      <p class="about-block-text">Abaixo de 2h não há meta de redução. Entre 2h e 8h, redução proporcional de 15%. Acima de 8h, corte fixo — mais honesto que um percentual em valores extremos.</p>
+    </section>
+
+    <section class="about-block">
+      <span class="about-block-num">iii.</span>
+      <h3 class="about-block-title">O ajuste adaptativo</h3>
+      <p class="about-block-text">A cada dia, a meta para o dia seguinte é recalculada com base no desempenho da semana:</p>
+      <div class="formula-display">
+        <div>se média_semanal &lt; meta:</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;próxima_meta = meta × 0,99</div>
+        <div>senão:</div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;próxima_meta = meta</div>
+      </div>
+      <p class="about-block-text">Quem está indo bem é recompensado com mais 1%. Quem estourou um dia não é punido — a meta permanece.</p>
+    </section>
+
+    <section class="about-block">
+      <span class="about-block-num">iv.</span>
+      <h3 class="about-block-title">Tempo até o alvo</h3>
+      <p class="about-block-text">Quantos dias são necessários para chegar a um alvo A partindo de um consumo atual C, mantendo 1% de redução diária:</p>
+      <div class="formula-display">n = log(A ÷ C) ÷ log(0,99)</div>
+      <p class="about-block-text">Exemplo: partindo de 5h/dia, querendo chegar a 2h/dia, são aproximadamente <strong>91 dias</strong>. A regra do 1% transforma uma mudança aparentemente impossível em uma trajetória mensurável.</p>
+    </section>
+
+    <footer class="about-footer">
+      <p>Projeto JOMO · Ceará Científico 2026</p>
+      <p>EEM Joaquim Magalhães · Itapipoca, CE</p>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast">Dia registrado.</div>
+
+<script>
+//═══════════════════════════════════════════════
+// ESTADO E PERSISTÊNCIA (em memória; localStorage não funciona em alguns ambientes)
+//═══════════════════════════════════════════════
+
+// Guard: precisa estar logado e ter feito onboarding pra estar no app
+(function checkAccess() {
+  try {
+    const user = JSON.parse(localStorage.getItem('jomo_user') || 'null');
+    if (!user || !user.email) {
+      window.location.replace('login.html');
+      return;
+    }
+    const onboarded = localStorage.getItem('jomo_onboarded') === 'true';
+    if (!onboarded) {
+      window.location.replace('onboarding.html');
+      return;
+    }
+  } catch(e) {
+    // localStorage indisponível — segue mesmo assim (modo demo)
+  }
+})();
+
+// Carrega dados do onboarding (se houver)
+let onboardingData = null;
+try {
+  const raw = localStorage.getItem('jomo_onboarding');
+  if (raw) onboardingData = JSON.parse(raw);
+} catch(e) {}
+
+// Atividades: usa as do onboarding, ou fallback padrão
+const defaultActivities = ['Ler um livro', 'Estudar', 'Tempo com a família', 'Caminhar sem fone'];
+const userActivities = (onboardingData && onboardingData.activities && onboardingData.activities.length > 0)
+  ? onboardingData.activities
+  : defaultActivities;
+
+// Hora do lembrete: do onboarding ou padrão 20:00
+const reminderHour = (onboardingData && typeof onboardingData.reminderHour === 'number')
+  ? onboardingData.reminderHour
+  : 20;
+const reminderMin = (onboardingData && typeof onboardingData.reminderMin === 'number')
+  ? onboardingData.reminderMin
+  : 0;
+
+// Renderiza a lista de atividades no DOM
+function renderActivitiesList() {
+  const list = document.getElementById('activitiesList');
+  if (!list) return;
+  list.innerHTML = userActivities.map(name => `
+    <button class="activity" data-activity="${name.replace(/"/g, '&quot;')}">
+      <span class="name">${name}</span>
+      <span class="accumulated" data-acc="0"></span>
+      <span class="arrow">›</span>
+    </button>
+  `).join('');
+}
+renderActivitiesList();
+const state = {
+  // ─── Âncora semanal (atual) ───
+  weeklyAvgMin: null,         // média semanal anterior (input do usuário na segunda)
+  weeklyTargetMin: null,      // meta diária derivada da semanal (vigora a semana toda)
+  weekStartDate: null,        // YYYY-MM-DD da segunda que iniciou a semana atual
+  weeklyRegisteredDate: null, // YYYY-MM-DD em que registrou a semanal
+
+  // ─── Diário (semana atual) ───
+  dailyConsumes: {},          // { "2026-05-12": 240, ... }
+  lastDayDate: null,          // YYYY-MM-DD do último registro diário
+
+  // ─── Meta vigente ───
+  todayTargetMin: null,
+  targetForDate: null,
+  targetType: null,
+
+  // ─── Sessões ───
+  todayActivitiesUsed: [],
+  todayActivitiesDate: null,
+
+  // ─── Semana anterior (snapshot pra comparação) ───
+  prevWeekAvgMin: null,       // média efetiva da semana anterior (calculada a partir dos consumos)
+  prevWeekTargetMin: null,    // meta que havia sido definida pra semana anterior
+  prevWeekDaysRegistered: 0,  // quantos dias foram registrados na semana anterior
+
+  // ─── Recorde ───
+  bestStreak: 0,              // maior sequência já alcançada (sobrevive à virada de semana)
+
+  journeyDay: 1,
+  notifPermAsked: false
+};
+
+//═══════════════════════════════════════════════
+// PERSISTÊNCIA
+//═══════════════════════════════════════════════
+const STATE_KEY = 'jomo_state_v1';
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch(e) {
+    // localStorage cheio ou bloqueado — continua em memória
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    // Merge campo a campo (preserva campos novos do código atual)
+    Object.keys(state).forEach(k => {
+      if (saved[k] !== undefined) state[k] = saved[k];
+    });
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+//═══════════════════════════════════════════════
+// CICLO DE VIDA SEMANAL
+//═══════════════════════════════════════════════
+// Detecta virada de semana e arquiva os dados da semana anterior em campos prev*.
+// Chamado no início de cada render — sempre antes de determineMode.
+function rotateWeekIfNeeded(now) {
+  if (!state.weekStartDate) return;
+  const currentMonday = dateKey(mondayOf(now));
+  if (state.weekStartDate === currentMonday) return; // mesma semana
+
+  // ─── Virada detectada ───
+  // Calcula média real da semana que termina
+  const consumes = Object.values(state.dailyConsumes);
+  const daysRegistered = consumes.length;
+  const avgPrev = daysRegistered > 0
+    ? consumes.reduce((s, v) => s + v, 0) / daysRegistered
+    : (state.weeklyAvgMin || 0);
+
+  // Arquiva
+  state.prevWeekAvgMin = avgPrev;
+  state.prevWeekTargetMin = state.weeklyTargetMin;
+  state.prevWeekDaysRegistered = daysRegistered;
+
+  // Limpa atual (vai forçar novo registro semanal)
+  state.weeklyAvgMin = null;
+  state.weeklyTargetMin = null;
+  state.weekStartDate = null;
+  state.weeklyRegisteredDate = null;
+  state.dailyConsumes = {};
+  state.lastDayDate = null;
+  state.todayTargetMin = null;
+  state.targetForDate = null;
+  state.targetType = null;
+  state.todayActivitiesUsed = [];
+  state.todayActivitiesDate = null;
+
+  saveState();
+}
+
+//═══════════════════════════════════════════════
+// JOURNEY DAY (calculado dinamicamente)
+//═══════════════════════════════════════════════
+function calcJourneyDay() {
+  try {
+    const user = JSON.parse(localStorage.getItem('jomo_user') || 'null');
+    if (!user || !user.createdAt) return 1;
+    const created = new Date(user.createdAt);
+    const now = getNow();
+    const diff = Math.floor((now - created) / (24*3600*1000)) + 1;
+    return Math.max(1, diff);
+  } catch(e) {
+    return 1;
+  }
+}
+
+//═══════════════════════════════════════════════
+// HELPERS DE TEMPO
+//═══════════════════════════════════════════════
+function getNow() {
+  return new Date();
+}
+
+function dateKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function fmtHM(totalMin) {
+  const h = Math.floor(totalMin / 60);
+  const m = Math.round(totalMin % 60);
+  if (h === 0) return m + ' min';
+  if (m === 0) return h + 'h';
+  return h + 'h' + String(m).padStart(2,'0');
+}
+
+function fmtHMShort(totalMin) {
+  const h = totalMin / 60;
+  return h.toFixed(1).replace('.', ',') + 'h';
+}
+
+//═══════════════════════════════════════════════
+// CÁLCULO DE META
+//═══════════════════════════════════════════════
+function calcTargetFromConsume(consumeMin) {
+  // ≤ 2h → meta = mesmo valor (mantenha)
+  // 2h-8h → reduz 15%, mín 15min, arredonda 15min
+  // ≥ 8h → corte fixo de 2h
+  if (consumeMin <= 120) return consumeMin;
+  if (consumeMin >= 480) return consumeMin - 120;
+  const reduction = Math.max(15, Math.round(consumeMin * 0.15 / 15) * 15);
+  return consumeMin - reduction;
+}
+
+// Projeção 30 dias com regra do 1%: cada dia = 99% do anterior
+function projectionPoints(startMin, days = 30) {
+  const pts = [];
+  let cur = startMin;
+  for (let i = 0; i <= days; i++) {
+    pts.push(cur);
+    cur = cur * 0.99;
+  }
+  return pts;
+}
+
+// Tempo APROVEITADO por dia (com piso em 0)
+// Curva exponencial positiva apenas para projeção pura
+function timeRecoveredPoints(startMin, days = 30) {
+  const pts = [];
+  for (let i = 0; i <= days; i++) {
+    const consumeOnDay = startMin * Math.pow(0.99, i);
+    const recovered = Math.max(0, startMin - consumeOnDay);
+    pts.push(recovered);
+  }
+  return pts;
+}
+
+// Acumulado: soma de todos os tempos aproveitados em N dias
+function totalRecoveredMin(startMin, days = 30) {
+  return timeRecoveredPoints(startMin, days).reduce((sum, v) => sum + v, 0);
+}
+
+// ─── Helpers semanais ───
+
+// Retorna a segunda da semana corrente como Date (00:00 local)
+function mondayOf(date) {
+  const d = new Date(date);
+  const dow = d.getDay(); // 0=dom, 1=seg
+  const diff = (dow === 0 ? -6 : 1 - dow);
+  d.setDate(d.getDate() + diff);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+// ─── Streak (dias consecutivos cumprindo a meta) ───
+// Conta retroativamente a partir do último dia registrado:
+// quantos dias seguidos o consumo ficou <= meta semanal.
+function calcCurrentStreak() {
+  if (!state.weeklyTargetMin) return 0;
+  const target = state.weeklyTargetMin;
+  const consumes = state.dailyConsumes;
+
+  const dates = Object.keys(consumes).sort();
+  if (dates.length === 0) return 0;
+
+  let streak = 0;
+  let cursor = new Date(dates[dates.length - 1] + 'T00:00:00');
+  while (true) {
+    const key = dateKey(cursor);
+    const consume = consumes[key];
+    if (consume === undefined) break;
+    if (consume > target) break;
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+// Atualiza o recorde se a streak atual for maior
+function updateBestStreak() {
+  const current = calcCurrentStreak();
+  if (current > state.bestStreak) {
+    state.bestStreak = current;
+  }
+  return current;
+}
+
+// Dias da semana atual que já têm registro
+function daysRegisteredThisWeek() {
+  if (!state.weekStartDate) return [];
+  const start = new Date(state.weekStartDate + 'T00:00:00');
+  const result = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
+    const key = dateKey(d);
+    if (state.dailyConsumes[key] !== undefined) {
+      result.push({ key, consume: state.dailyConsumes[key] });
+    }
+  }
+  return result;
+}
+
+// Média até agora da semana atual
+function currentWeekAverage() {
+  const regs = daysRegisteredThisWeek();
+  if (regs.length === 0) return null;
+  const sum = regs.reduce((s, r) => s + r.consume, 0);
+  return sum / regs.length;
+}
+
+// Calcula a próxima meta com base no progresso da semana
+// Regra: se a média até agora está ABAIXO da meta semanal → acelera 1% extra
+//        senão, mantém a meta semanal sem punir
+function nextDailyTarget() {
+  if (!state.weeklyTargetMin) return null;
+  const avg = currentWeekAverage();
+  if (avg === null) return state.weeklyTargetMin; // ainda sem dados reais
+  if (avg < state.weeklyTargetMin) {
+    // Indo bem — acelera 1%
+    return Math.max(0, Math.round(state.weeklyTargetMin * 0.99));
+  }
+  return state.weeklyTargetMin;
+}
+
+// Constrói curva mista: pontos reais (esta semana) + projeção (resto)
+// Retorna array de { value, isReal, dayIndex }
+function mixedCurvePoints(days = 30) {
+  if (!state.weeklyTargetMin || !state.weekStartDate) return [];
+
+  const baseline = state.weeklyTargetMin; // referência: meta semanal vigente
+  const realRegs = daysRegisteredThisWeek();
+  const realCount = realRegs.length;
+
+  const pts = [];
+  // Dia 0 = início da semana → aproveitado começa em 0
+  for (let i = 0; i <= days; i++) {
+    if (i < realCount) {
+      // Ponto real: aproveitado = baseline - consumo (mín 0)
+      const consume = realRegs[i].consume;
+      const recovered = Math.max(0, baseline - consume);
+      pts.push({ value: recovered, isReal: true, dayIndex: i });
+    } else {
+      // Ponto projetado: continua a curva exponencial a partir do baseline
+      // (aproveitado projetado parte do "ideal" da regra do 1%)
+      const projectedConsume = baseline * Math.pow(0.99, i - realCount + 1);
+      const recovered = Math.max(0, baseline - projectedConsume);
+      pts.push({ value: recovered, isReal: false, dayIndex: i });
+    }
+  }
+  return pts;
+}
+
+function buildSmoothPath(pts, w, h, paddingX = 4, paddingY = 6) {
+  const max = Math.max(...pts);
+  const min = Math.min(...pts);
+  const range = max - min || 1;
+  const stepX = (w - paddingX*2) / (pts.length - 1);
+
+  const coords = pts.map((v, i) => ({
+    x: paddingX + i * stepX,
+    y: paddingY + (1 - (v - min) / range) * (h - paddingY*2)
+  }));
+
+  // Bezier suave
+  let d = `M ${coords[0].x},${coords[0].y}`;
+  for (let i = 1; i < coords.length; i++) {
+    const c1 = coords[i - 1];
+    const c2 = coords[i];
+    const cpX = (c1.x + c2.x) / 2;
+    d += ` C ${cpX},${c1.y} ${cpX},${c2.y} ${c2.x},${c2.y}`;
+  }
+  return { path: d, coords };
+}
+
+//═══════════════════════════════════════════════
+// RENDER DO ESTADO TEMPORAL
+//═══════════════════════════════════════════════
+function determineMode(now) {
+  const hour = now.getHours();
+  const today = dateKey(now);
+  const currentMondayKey = dateKey(mondayOf(now));
+
+  // Detecção de virada de semana
+  const newWeek = state.weekStartDate !== currentMondayKey;
+  const weeklyDoneThisWeek = state.weeklyRegisteredDate && !newWeek;
+
+  // 1. PRIORIDADE ABSOLUTA: registro semanal pendente
+  if (!weeklyDoneThisWeek) {
+    return 'weekly';
+  }
+
+  // 2. Noite (a partir da hora do lembrete do usuário) e ainda não registrou hoje
+  if (hour >= reminderHour && state.lastDayDate !== today) {
+    return 'evening';
+  }
+  // 3. Antes da hora do lembrete e a meta vigente não cobre hoje
+  if (hour < reminderHour && state.targetForDate !== today) {
+    return 'late';
+  }
+  return 'passive';
+}
+
+function renderHeader(now) {
+  const dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const meses = ['jan','fev','mar','abr','maio','jun','jul','ago','set','out','nov','dez'];
+  document.getElementById('dateLabel').textContent =
+    dias[now.getDay()] + ' · ' + now.getDate() + ' ' + meses[now.getMonth()];
+
+  const hour = now.getHours();
+  let saudacao;
+  if (hour < 12) saudacao = 'Bom dia,<br><em>respire fundo.</em>';
+  else if (hour < 18) saudacao = 'Boa tarde,<br><em>como está?</em>';
+  else if (hour < 22) saudacao = 'Boa noite,<br><em>que dia foi hoje?</em>';
+  else saudacao = 'Boa noite,<br><em>já é hora de descansar.</em>';
+  document.getElementById('greeting').innerHTML = saudacao;
+
+  document.getElementById('dayCountText').innerHTML =
+    'Dia <strong style="font-weight:500; color:var(--ink); margin:0 2px;">' + state.journeyDay + '</strong> da sua jornada';
+}
+
+function renderDynamicSlot(mode) {
+  const slot = document.getElementById('dynamicSlot');
+  slot.innerHTML = '';
+
+  if (mode === 'weekly') {
+    slot.innerHTML = renderWeeklyCard();
+    bindRegistroCard('weekly');
+  } else if (mode === 'evening') {
+    slot.innerHTML = renderEveningCard();
+    bindRegistroCard('evening');
+  } else if (mode === 'late') {
+    slot.innerHTML = renderLateCard();
+    bindRegistroCard('late');
+  } else {
+    slot.innerHTML = renderMetaCard();
+    setTimeout(drawProjectionChart, 50);
+  }
+}
+
+function renderWeeklyCard() {
+  const now = getNow();
+  const isMondayMorning = now.getDay() === 1 && now.getHours() >= 6 && now.getHours() < 12;
+
+  const title = isMondayMorning
+    ? `Boa segunda.<br><em>Como foi sua semana?</em>`
+    : `Antes de começar —<br><em>como foi a semana passada?</em>`;
+
+  const sub = isMondayMorning
+    ? `Registre a média de horas em telas <strong>por dia</strong> da semana passada — soma os 7 dias e divide por 7.`
+    : `Sem pressa, mas sem isso o app não consegue te ajudar. Média de horas em telas <strong>por dia</strong> da semana passada.`;
+
+  return `
+    <section class="registro-card weekly">
+      <span class="registro-context-tag">Registro semanal · Segunda</span>
+      <div>
+        <h2 class="registro-title">${title}</h2>
+      </div>
+      <p class="registro-sub">${sub}</p>
+
+      <div>
+        <div class="hours-display">
+          <span class="num" id="hoursNum">5</span>
+          <span class="sep">:</span>
+          <span class="min" id="hoursMin">00</span>
+          <span class="unit">por dia · em média</span>
+        </div>
+        <div class="slider-wrap" style="margin-top:14px;">
+          <input type="range" min="0" max="720" step="15" value="300" class="slider" id="regSlider">
+          <div class="slider-ticks">
+            <span>0h</span><span>3h</span><span>6h</span><span>9h</span><span>12h</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="week-marks">
+          <span class="filled"></span><span class="filled"></span><span class="filled"></span>
+          <span class="filled"></span><span class="filled"></span><span class="filled"></span>
+          <span class="filled"></span>
+        </div>
+        <div class="week-marks-labels">
+          <span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submitWeekly">Registrar semana</button>
+    </section>
+  `;
+}
+
+function renderEveningCard() {
+  return `
+    <section class="registro-card">
+      <div>
+        <h2 class="registro-title">Como foi <em>seu dia hoje?</em></h2>
+      </div>
+      <p class="registro-sub">Quanto tempo você passou em telas hoje?</p>
+
+      <div>
+        <div class="hours-display">
+          <span class="num" id="hoursNum">4</span>
+          <span class="sep">:</span>
+          <span class="min" id="hoursMin">30</span>
+          <span class="unit">horas</span>
+        </div>
+        <div class="slider-wrap" style="margin-top:14px;">
+          <input type="range" min="0" max="720" step="15" value="270" class="slider" id="regSlider">
+          <div class="slider-ticks">
+            <span>0h</span><span>3h</span><span>6h</span><span>9h</span><span>12h</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submitDay">Registrar e ver meta de amanhã</button>
+    </section>
+  `;
+}
+
+function renderLateCard() {
+  return `
+    <section class="registro-card late">
+      <div>
+        <h2 class="registro-title">Ei, você não anotou.<br><em>Como foi seu dia ontem?</em></h2>
+      </div>
+      <p class="registro-sub">Sem julgamento. Registre quando puder, hoje a meta começa quando você quiser.</p>
+
+      <div>
+        <div class="hours-display">
+          <span class="num" id="hoursNum">4</span>
+          <span class="sep">:</span>
+          <span class="min" id="hoursMin">30</span>
+          <span class="unit">horas</span>
+        </div>
+        <div class="slider-wrap" style="margin-top:14px;">
+          <input type="range" min="0" max="720" step="15" value="270" class="slider" id="regSlider">
+          <div class="slider-ticks">
+            <span>0h</span><span>3h</span><span>6h</span><span>9h</span><span>12h</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submitDay">Registrar ontem</button>
+    </section>
+  `;
+}
+
+function renderMetaCard() {
+  if (state.todayTargetMin === null) {
+    const reminderLabel = String(reminderHour).padStart(2,'0') + 'h' + (reminderMin > 0 ? String(reminderMin).padStart(2,'0') : '');
+    return `
+      <section class="meta-card">
+        <span class="tag">Meta de hoje</span>
+        <p class="meta-line">Aguardando seu primeiro registro à noite.<br><span style="font-size:14px; color:var(--ink-soft); font-style:normal;">Volte às ${reminderLabel}.</span></p>
+      </section>
+    `;
+  }
+
+  const now = getNow();
+  const today = dateKey(now);
+  let labelTag, labelLine;
+  if (state.targetType === 'weekly') {
+    labelTag = 'Meta para esta semana';
+    labelLine = 'De segunda a domingo, fique abaixo de';
+  } else if (state.targetForDate && state.targetForDate !== today) {
+    labelTag = 'Sua meta de amanhã';
+    labelLine = 'Amanhã, fique abaixo de';
+  } else {
+    labelTag = 'Sua meta de hoje';
+    labelLine = 'Fique abaixo de';
+  }
+
+  const baseline = state.weeklyAvgMin;
+  const hasBaseline = baseline !== null && baseline !== undefined && baseline > 0;
+
+  if (!hasBaseline) {
+    return `
+      <section class="meta-card">
+        <span class="tag">${labelTag}</span>
+        <p class="meta-line">Você já está em <strong>zero telas</strong>.<br><span style="font-size:14px; color:var(--ink-soft); font-style:normal;">Não há nada para reduzir — só viver.</span></p>
+      </section>
+    `;
+  }
+
+  // Frase contextual ajustada ao progresso
+  const avg = currentWeekAverage();
+  let contextLine = 'Pequeno, mas firme.';
+  if (avg !== null && state.targetType === 'daily') {
+    if (avg < state.weeklyTargetMin) {
+      contextLine = 'Você está indo bem — vamos acelerar 1%.';
+    } else {
+      contextLine = 'Sem pressa. Amanhã é novo.';
+    }
+  }
+
+  // Tempo liberado por dia = baseline - meta semanal
+  const liberatedMin = Math.max(0, state.weeklyAvgMin - state.weeklyTargetMin);
+  const liberatedNote = liberatedMin >= 15
+    ? `<p style="font-size:12.5px; color:var(--ink-soft); margin-top:-4px; font-style:italic;">Esta meta libera <strong style="font-weight:500; font-style:normal; color:var(--accent-deep);">${fmtHM(liberatedMin)}</strong> por dia para você viver.</p>`
+    : '';
+
+  const weekProgress = renderWeekDots(now);
+  const weekCompare = renderWeekComparison();
+  const projected = projectionTotal30Days();
+  const isWeekly = state.targetType === 'weekly';
+
+  return `
+    <section class="meta-card${isWeekly ? ' weekly' : ''}">
+      <span class="tag">${labelTag}</span>
+      <p class="meta-line">${labelLine} <strong>${fmtHM(state.todayTargetMin)}${isWeekly ? ' por dia' : ''}</strong>.<br>${contextLine}</p>
+      ${liberatedNote}
+
+      ${weekProgress}
+
+      ${weekCompare}
+
+      <div class="projection">
+        <div class="key">Tempo que você ganha de volta</div>
+        <svg class="projection-chart" viewBox="0 0 320 110" preserveAspectRatio="none" id="projChart"></svg>
+        <p class="projection-summary">
+          Em 30 dias, projeção de <strong>${fmtHM(Math.round(projected))}</strong> recuperados<br>
+          <span style="color:var(--ink-soft);">— se mantiver o ritmo.</span>
+        </p>
+        ${renderTimeToTarget()}
+      </div>
+    </section>
+  `;
+}
+
+// Calcula em quantos dias o usuário chega ao alvo (2h/dia) mantendo 1% de redução
+// Fórmula: n = log(alvo / atual) / log(0,99)
+function renderTimeToTarget() {
+  const baseline = state.weeklyAvgMin;
+  if (!baseline || baseline <= 120) return ''; // já está em alvo saudável
+
+  const targetMin = 120; // 2h como alvo saudável
+  const n = Math.log(targetMin / baseline) / Math.log(0.99);
+  const days = Math.ceil(n);
+
+  if (days <= 0 || days > 999) return '';
+
+  return `
+    <p class="time-to-target">
+      Mantendo o ritmo, em <strong>${days} dias</strong> você chega a <strong>2h/dia</strong>.
+      <span class="formula">n = log(2h ÷ ${(baseline/60).toFixed(1).replace('.',',')}h) ÷ log(0,99)</span>
+    </p>
+  `;
+}
+
+// Renderiza comparação semana atual vs anterior (só se houver dados anteriores)
+function renderWeekComparison() {
+  if (!state.prevWeekAvgMin || state.prevWeekDaysRegistered === 0) return '';
+
+  const currentAvg = currentWeekAverage();
+  if (currentAvg === null) {
+    // Ainda sem dados desta semana — mostra só o histórico
+    return `
+      <div class="week-compare">
+        <div class="compare-row">
+          <span class="compare-label">Semana passada</span>
+          <span class="compare-val">${fmtHM(Math.round(state.prevWeekAvgMin))}/dia</span>
+        </div>
+        <p class="compare-note">Quando você registrar os primeiros dias, vamos comparar.</p>
+      </div>
+    `;
+  }
+
+  const delta = currentAvg - state.prevWeekAvgMin;
+  const absDelta = Math.abs(delta);
+  let deltaText, deltaClass;
+  if (Math.abs(delta) < 5) {
+    deltaText = '~ mesmo ritmo';
+    deltaClass = 'neutral';
+  } else if (delta < 0) {
+    deltaText = `−${fmtHM(absDelta)}`;
+    deltaClass = 'better';
+  } else {
+    deltaText = `+${fmtHM(absDelta)}`;
+    deltaClass = 'worse';
+  }
+
+  return `
+    <div class="week-compare">
+      <div class="compare-row">
+        <span class="compare-label">Semana passada</span>
+        <span class="compare-val">${fmtHM(Math.round(state.prevWeekAvgMin))}/dia</span>
+      </div>
+      <div class="compare-row">
+        <span class="compare-label">Esta semana, até agora</span>
+        <span class="compare-val">${fmtHM(Math.round(currentAvg))}/dia</span>
+      </div>
+      <div class="compare-delta ${deltaClass}">${deltaText}</div>
+    </div>
+  `;
+}
+
+// Renderiza os 7 pontos semanais + média até agora
+function renderWeekDots(now) {
+  if (!state.weekStartDate) return '';
+
+  const weekStart = new Date(state.weekStartDate + 'T00:00:00');
+  const today = dateKey(now);
+  const target = state.weeklyTargetMin;
+  const dotsHtml = [];
+  const labels = ['seg','ter','qua','qui','sex','sáb','dom'];
+  const labelsFull = ['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(d.getDate() + i);
+    const key = dateKey(d);
+    const isToday = key === today;
+    const consume = state.dailyConsumes[key];
+
+    let cls = 'week-dot';
+    if (consume !== undefined) {
+      cls += (consume <= target) ? ' done' : ' over';
+    } else if (isToday) {
+      cls += ' today';
+    }
+    dotsHtml.push(`<div class="week-dot-cell"><div class="${cls}"></div></div>`);
+  }
+
+  const avg = currentWeekAverage();
+  const regs = daysRegisteredThisWeek();
+  let summary = '';
+  if (avg !== null && regs.length > 0) {
+    const status = avg <= target ? 'No ritmo.' : 'Acima da meta.';
+    summary = `<span class="avg">${fmtHM(Math.round(avg))}/dia · ${status}</span>`;
+  } else {
+    summary = `<span class="avg" style="opacity:0.6;">Sem dias registrados ainda</span>`;
+  }
+
+  // Detecta se a semana começou tarde (registro semanal feito depois de segunda)
+  let lateStartNote = '';
+  if (state.weeklyRegisteredDate && state.weekStartDate) {
+    const regDate = new Date(state.weeklyRegisteredDate + 'T00:00:00');
+    const weekStartDate = new Date(state.weekStartDate + 'T00:00:00');
+    const daysDiff = Math.round((regDate - weekStartDate) / (24*3600*1000));
+    if (daysDiff > 0 && daysDiff < 7) {
+      lateStartNote = `<p style="font-size:11.5px; color:var(--ink-mute); margin-top:8px; font-style:italic; text-align:center;">Sua semana começou na ${labelsFull[daysDiff]}.</p>`;
+    }
+  }
+
+  return `
+    <div class="week-progress">
+      <div class="progress-key">
+        <span>Sua semana</span>
+        ${summary}
+      </div>
+      <div class="week-dots">${dotsHtml.join('')}</div>
+      <div class="week-dots-labels">
+        ${labels.map(l => `<span>${l}</span>`).join('')}
+      </div>
+      ${lateStartNote}
+    </div>
+  `;
+}
+
+// Acumulado projetado de 30 dias de aproveitamento (partindo da meta atual)
+function projectionTotal30Days() {
+  if (!state.weeklyTargetMin || !state.weeklyAvgMin) return 0;
+  const baseline = state.weeklyAvgMin;
+  const target = state.weeklyTargetMin;
+  // Simulação simples: 30 dias com consumo = target, decaindo 1% ao dia
+  let total = 0;
+  let curConsume = target;
+  for (let i = 0; i < 30; i++) {
+    total += Math.max(0, baseline - curConsume);
+    curConsume = curConsume * 0.99;
+  }
+  return total;
+}
+
+function drawProjectionChart() {
+  const svg = document.getElementById('projChart');
+  if (!svg) return;
+  if (!state.weeklyTargetMin || !state.weeklyAvgMin) return;
+
+  const pts = mixedCurvePoints(30);
+  if (pts.length === 0) return;
+
+  const w = 320, h = 110;
+  const chartTop = 6;
+  const chartBottom = h - 20;
+  const chartH = chartBottom - chartTop;
+
+  const max = Math.max(...pts.map(p => p.value), 1);
+  const stepX = (w - 8) / (pts.length - 1);
+
+  const coords = pts.map((p, i) => ({
+    x: 4 + i * stepX,
+    y: chartTop + (1 - p.value / max) * chartH,
+    isReal: p.isReal
+  }));
+
+  // Separa em dois segmentos: real (até o último ponto real) e projetado (do último real em diante)
+  const realCoords = coords.filter(c => c.isReal);
+  const lastRealIndex = realCoords.length - 1;
+  const projectedCoords = coords.slice(lastRealIndex >= 0 ? lastRealIndex : 0);
+
+  function buildPath(coords) {
+    if (coords.length === 0) return '';
+    let d = `M ${coords[0].x},${coords[0].y}`;
+    for (let i = 1; i < coords.length; i++) {
+      const c1 = coords[i - 1];
+      const c2 = coords[i];
+      const cpX = (c1.x + c2.x) / 2;
+      d += ` C ${cpX},${c1.y} ${cpX},${c2.y} ${c2.x},${c2.y}`;
+    }
+    return d;
+  }
+
+  const realPath = realCoords.length > 1 ? buildPath(realCoords) : '';
+  const projectedPath = projectedCoords.length > 1 ? buildPath(projectedCoords) : buildPath(coords);
+
+  // Área de fundo (toda a curva)
+  const fullPath = buildPath(coords);
+  const last = coords[coords.length - 1];
+  const first = coords[0];
+  const areaPath = fullPath + ` L ${last.x},${chartBottom} L ${first.x},${chartBottom} Z`;
+
+  // Pontos reais visíveis
+  const realDots = realCoords.map(c =>
+    `<circle class="dot-real" cx="${c.x}" cy="${c.y}" r="3"/>`
+  ).join('');
+
+  // Endpoint da projeção
+  const endpointHtml = `<circle class="endpoint" cx="${last.x}" cy="${last.y}" r="3.5"/>`;
+
+  svg.innerHTML = `
+    <path class="area" d="${areaPath}"/>
+    <path class="line-projected" d="${projectedPath}"/>
+    ${realPath ? `<path class="line-real" d="${realPath}"/>` : ''}
+    ${realDots}
+    ${endpointHtml}
+    <text class="axis-label" x="2" y="${h - 4}">hoje</text>
+    <text class="axis-label" x="${w - 2}" y="${h - 4}" text-anchor="end">+30d</text>
+  `;
+}
+
+//═══════════════════════════════════════════════
+// BIND DOS CARDS DE REGISTRO
+//═══════════════════════════════════════════════
+function bindRegistroCard(mode) {
+  const slider = document.getElementById('regSlider');
+  const hoursNum = document.getElementById('hoursNum');
+  const hoursMin = document.getElementById('hoursMin');
+
+  function updateDisplay() {
+    const total = parseInt(slider.value, 10);
+    hoursNum.textContent = Math.floor(total / 60);
+    hoursMin.textContent = String(total % 60).padStart(2, '0');
+  }
+  slider.addEventListener('input', updateDisplay);
+  updateDisplay();
+
+  if (mode === 'weekly') {
+    document.getElementById('submitWeekly').addEventListener('click', () => {
+      const total = parseInt(slider.value, 10);
+      const now = getNow();
+      const today = dateKey(now);
+      const weekStart = dateKey(mondayOf(now)); // sempre segunda da semana atual
+
+      state.weeklyAvgMin = total;
+      state.weeklyTargetMin = calcTargetFromConsume(total);
+      state.weekStartDate = weekStart;
+      state.weeklyRegisteredDate = today;
+      state.dailyConsumes = {};
+      state.todayTargetMin = state.weeklyTargetMin;
+      state.targetForDate = today;
+      state.targetType = 'weekly';
+
+      saveState();
+      showToast('Semana registrada. Bons ajustes pela frente.');
+      setTimeout(rerender, 800);
+    });
+  } else {
+    document.getElementById('submitDay').addEventListener('click', () => {
+      const total = parseInt(slider.value, 10);
+      const now = getNow();
+      let dateForRecord, dateForTarget;
+      if (mode === 'late') {
+        dateForRecord = dateKey(new Date(now.getTime() - 24*3600*1000));
+        dateForTarget = dateKey(now);
+      } else {
+        dateForRecord = dateKey(now);
+        dateForTarget = dateKey(new Date(now.getTime() + 24*3600*1000));
+      }
+
+      // Salva o consumo daquele dia
+      state.dailyConsumes[dateForRecord] = total;
+      state.lastDayDate = dateForRecord;
+
+      // Calcula meta para o próximo dia com base no progresso semanal
+      state.todayTargetMin = nextDailyTarget() ?? calcTargetFromConsume(total);
+      state.targetForDate = dateForTarget;
+      state.targetType = 'daily';
+
+      saveState();
+
+      // Feedback contextual: cumpriu / no limite / estourou a meta semanal
+      const feedbackMsg = dailyFeedback(total);
+      showToast(feedbackMsg);
+      setTimeout(rerender, 1000);
+    });
+  }
+}
+
+// Gera mensagem de feedback baseada no consumo do dia vs meta semanal
+function dailyFeedback(consumeMin) {
+  const target = state.weeklyTargetMin;
+  if (!target) return 'Dia registrado.';
+
+  const diff = consumeMin - target;
+  const tolerancePct = 0.10;
+  const tolerance = target * tolerancePct;
+
+  if (diff <= -tolerance) {
+    // Bem abaixo da meta — está cumprindo a regra do 1%
+    return 'Abaixo da meta. Amanhã vamos 1% mais longe.';
+  } else if (diff <= tolerance) {
+    // No limite (±10%)
+    return 'No ritmo da meta. Amanhã segue.';
+  } else if (diff <= target * 0.5) {
+    // Acima, mas dentro do razoável
+    return `Hoje ficou em ${fmtHM(consumeMin)}, acima da meta. Amanhã é novo.`;
+  } else {
+    // Bem acima
+    return `Hoje ficou em ${fmtHM(consumeMin)}, bem acima da meta. Sem julgamento.`;
+  }
+}
+
+function rerender() {
+  const now = getNow();
+  rotateWeekIfNeeded(now);
+  state.journeyDay = calcJourneyDay();
+  renderHeader(now);
+  const mode = determineMode(now);
+  renderDynamicSlot(mode);
+  renderStreak();
+}
+
+function renderStreak() {
+  const line = document.getElementById('streakLine');
+  if (!line) return;
+
+  const current = updateBestStreak(); // já atualiza o recorde se necessário
+  const best = state.bestStreak;
+
+  // Casos:
+  // 1. Nunca cumpriu nada → linha discreta convidativa
+  // 2. Tem streak ou recorde → mostra os dois números
+  if (current === 0 && best === 0) {
+    line.innerHTML = `<span style="font-style:italic;">sua jornada está começando</span>`;
+    return;
+  }
+
+  // Singular vs plural
+  const dayWord = current === 1 ? 'dia' : 'dias';
+  const bestWord = best === 1 ? 'dia' : 'dias';
+
+  line.innerHTML = `
+    <span class="num">${current}</span> ${dayWord} consecutivo${current === 1 ? '' : 's'} · seu melhor: <span class="num">${best} ${bestWord}</span>
+  `;
+}
+
+//═══════════════════════════════════════════════
+// SESSÕES CRONOMETRADAS
+//═══════════════════════════════════════════════
+const sessionScreen = document.getElementById('sessionScreen');
+const sessionActivity = document.getElementById('sessionActivity');
+const sessionTarget = document.getElementById('sessionTarget');
+const sessionTargetNote = document.getElementById('sessionTargetNote');
+const sessionClock = document.getElementById('sessionClock');
+const sessionStatus = document.getElementById('sessionStatus');
+const sessionLeaveBtn = document.getElementById('sessionLeaveBtn');
+const leaveConfirm = document.getElementById('leaveConfirm');
+const leaveTextarea = document.getElementById('leaveTextarea');
+const leaveHint = document.getElementById('leaveHint');
+const btnCancelLeave = document.getElementById('btnCancelLeave');
+const btnConfirmLeave = document.getElementById('btnConfirmLeave');
+const toast = document.getElementById('toast');
+
+let currentActivityBtn = null;
+let sessionStart = 0;
+let sessionTimerId = null;
+let lastMultipleNotified = 0;
+let audioCtx = null;
+let currentSessionTargetMin = 25;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { audioCtx = null; }
+  }
+  return audioCtx;
+}
+
+function playChime() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const now = ctx.currentTime;
+  [880, 1320].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.18 - i * 0.06, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.5);
+  });
+}
+
+function fmtClock(totalSec) {
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return h + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function multipleMessage(n) {
+  if (n === 1) return 'Você atingiu sua meta. Continue se quiser.';
+  if (n === 2) return 'O dobro da meta. Você está num fluxo.';
+  if (n === 3) return 'Triplo da meta. Tempo bem vivido.';
+  return n + '× a meta. Impressionante.';
+}
+
+function tickSession() {
+  const elapsedSec = Math.floor((Date.now() - sessionStart) / 1000);
+  sessionClock.textContent = fmtClock(elapsedSec);
+
+  // Se não há meta semanal, não há múltiplos a celebrar
+  if (!state.weeklyTargetMin) return;
+
+  const elapsedMin = elapsedSec / 60;
+  const currentMultiple = Math.floor(elapsedMin / currentSessionTargetMin);
+  if (currentMultiple > lastMultipleNotified && currentMultiple >= 1) {
+    lastMultipleNotified = currentMultiple;
+    sessionStatus.textContent = multipleMessage(currentMultiple);
+    sessionStatus.classList.add('celebrate');
+    playChime();
+  }
+}
+
+function getSessionTarget() {
+  if (state.todayTargetMin === null) return 25;
+  const baseline = state.weeklyAvgMin;
+  if (!baseline || baseline <= 0) return 25;
+  const recovered = baseline - state.todayTargetMin;
+  return recovered > 0 ? Math.max(15, recovered) : 25;
+}
+
+function startSession(activityName, btn) {
+  currentActivityBtn = btn;
+  currentSessionTargetMin = getSessionTarget();
+  sessionActivity.textContent = activityName;
+
+  const now = getNow();
+  const today = dateKey(now);
+
+  // Reset diário do registro de atividades usadas
+  if (state.todayActivitiesDate !== today) {
+    state.todayActivitiesUsed = [];
+    state.todayActivitiesDate = today;
+  }
+
+  // Se não há registro semanal, a meta é placeholder — mostra mensagem
+  if (!state.weeklyTargetMin) {
+    sessionTarget.textContent = 'REGISTRE A SEMANA · META INDISPONÍVEL';
+    sessionTargetNote.textContent = '';
+  } else {
+    sessionTarget.textContent = 'META · ' + fmtHM(currentSessionTargetMin).toUpperCase();
+    // Nota contextual: vincula a meta da sessão ao tempo liberado pela meta semanal
+    sessionTargetNote.textContent = `${fmtHM(currentSessionTargetMin)} é o que sua semana libera por dia. Use bem.`;
+  }
+
+  sessionClock.textContent = '00:00';
+  sessionStatus.textContent = 'Você está vivendo seu tempo.';
+  sessionStatus.classList.remove('celebrate');
+  sessionStart = Date.now();
+  lastMultipleNotified = 0;
+  leaveConfirm.classList.remove('show');
+  sessionLeaveBtn.style.display = '';
+  leaveTextarea.value = '';
+  leaveHint.classList.remove('visible', 'ready');
+  btnConfirmLeave.classList.remove('ready');
+
+  sessionScreen.classList.add('active');
+  sessionTimerId = setInterval(tickSession, 1000);
+  ensureAudio();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function endSession() {
+  clearInterval(sessionTimerId);
+  const elapsedSec = Math.floor((Date.now() - sessionStart) / 1000);
+  const elapsedMin = Math.round(elapsedSec / 60);
+
+  let activityName = null;
+  if (currentActivityBtn) {
+    activityName = currentActivityBtn.dataset.activity;
+    const accEl = currentActivityBtn.querySelector('.accumulated');
+    const acc = parseInt(accEl.dataset.acc, 10) + elapsedMin;
+    accEl.dataset.acc = acc;
+    accEl.textContent = acc > 0 ? fmtHM(acc) : '';
+  }
+
+  // Registra a atividade do dia (só se foi sessão real, ≥1min)
+  if (elapsedMin >= 1 && activityName && !state.todayActivitiesUsed.includes(activityName)) {
+    state.todayActivitiesUsed.push(activityName);
+    saveState();
+  }
+
+  sessionScreen.classList.remove('active');
+
+  // Mensagem de retorno
+  let msg;
+  if (elapsedMin < 1) {
+    msg = 'Sessão muito curta.';
+  } else {
+    msg = `${fmtHM(elapsedMin)} bem vividos. Bom retorno.`;
+    // Sugere outra atividade se houver
+    const suggestion = suggestOtherActivity();
+    if (suggestion) {
+      msg += ` Talvez ${suggestion.toLowerCase()} depois?`;
+    }
+  }
+  showToast(msg);
+}
+
+// Sugere uma atividade aleatória que o usuário ainda não fez hoje
+function suggestOtherActivity() {
+  const allActivities = Array.from(document.querySelectorAll('.activity'))
+    .map(b => b.dataset.activity);
+  const unused = allActivities.filter(a => !state.todayActivitiesUsed.includes(a));
+  if (unused.length === 0) return null;
+  const chosen = unused[Math.floor(Math.random() * unused.length)];
+  // Deixa a primeira letra minúscula pra encaixar no padrão "Talvez X depois?"
+  return chosen.charAt(0).toLowerCase() + chosen.slice(1);
+}
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3800);
+}
+
+document.addEventListener('click', (e) => {
+  const act = e.target.closest('.activity');
+  if (act) startSession(act.dataset.activity, act);
+});
+
+sessionLeaveBtn.addEventListener('click', () => {
+  leaveConfirm.classList.add('show');
+  sessionLeaveBtn.style.display = 'none';
+  setTimeout(() => leaveTextarea.focus(), 200);
+});
+
+btnCancelLeave.addEventListener('click', () => {
+  leaveConfirm.classList.remove('show');
+  sessionLeaveBtn.style.display = '';
+  leaveTextarea.value = '';
+  leaveHint.classList.remove('visible', 'ready');
+  btnConfirmLeave.classList.remove('ready');
+});
+
+const MIN_CHARS = 15;
+leaveTextarea.addEventListener('input', () => {
+  const len = leaveTextarea.value.trim().length;
+  if (len === 0) {
+    leaveHint.classList.remove('visible', 'ready');
+    btnConfirmLeave.classList.remove('ready');
+  } else if (len < MIN_CHARS) {
+    leaveHint.classList.add('visible');
+    leaveHint.classList.remove('ready');
+    leaveHint.textContent = 'continue escrevendo...';
+    btnConfirmLeave.classList.remove('ready');
+  } else {
+    leaveHint.classList.add('visible', 'ready');
+    leaveHint.textContent = 'pronto.';
+    btnConfirmLeave.classList.add('ready');
+  }
+});
+
+btnConfirmLeave.addEventListener('click', () => {
+  if (!btnConfirmLeave.classList.contains('ready')) return;
+  endSession();
+});
+
+//═══════════════════════════════════════════════
+// NOTIFICAÇÕES WEB
+//═══════════════════════════════════════════════
+const notifBanner = document.getElementById('notifBanner');
+const notifAccept = document.getElementById('notifAccept');
+const notifDismiss = document.getElementById('notifDismiss');
+let notifTimerId = null;
+
+function setupNotifications() {
+  // Atualiza texto do banner com a hora do usuário
+  const bannerText = document.getElementById('notifBannerText');
+  const reminderLabel = String(reminderHour).padStart(2,'0') + ':' + String(reminderMin).padStart(2,'0');
+  if (bannerText) bannerText.textContent = `Permitir lembrete às ${reminderLabel} para registrar seu dia?`;
+
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    scheduleNotifications();
+    return;
+  }
+  if (Notification.permission === 'default' && !state.notifPermAsked) {
+    notifBanner.style.display = 'flex';
+  }
+}
+
+function scheduleNotifications() {
+  if (notifTimerId) clearTimeout(notifTimerId);
+  // Verifica a cada minuto: dispara na hora-alvo e 30min depois (se ainda não registrou)
+  const reminderH = reminderHour;
+  const reminderM = reminderMin;
+  // Segundo lembrete 30 min depois (handle overflow simples: se passar de 23:59, não dispara)
+  const secondH = reminderM === 30 ? (reminderH + 1) % 24 : reminderH;
+  const secondM = reminderM === 30 ? 0 : 30;
+
+  const check = () => {
+    const now = getNow();
+    const today = dateKey(now);
+    const h = now.getHours();
+    const m = now.getMinutes();
+
+    const isFirst = (h === reminderH && m === reminderM);
+    const isSecond = (h === secondH && m === secondM);
+
+    if ((isFirst || isSecond) && state.lastDayDate !== today) {
+      try {
+        new Notification('JOMO', {
+          body: isFirst ? 'Como foi seu dia hoje?' : 'Não esqueça de registrar seu dia.',
+          icon: undefined
+        });
+      } catch(e) {}
+    }
+  };
+  notifTimerId = setInterval(check, 60000);
+}
+
+notifAccept.addEventListener('click', async () => {
+  state.notifPermAsked = true;
+  notifBanner.style.display = 'none';
+  if ('Notification' in window) {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') scheduleNotifications();
+    } catch(e) {}
+  }
+});
+
+notifDismiss.addEventListener('click', () => {
+  state.notifPermAsked = true;
+  notifBanner.style.display = 'none';
+});
+
+//═══════════════════════════════════════════════
+// INICIALIZAÇÃO
+//═══════════════════════════════════════════════
+loadState();
+rerender();
+setupNotifications();
+
+//═══════════════════════════════════════════════
+// OVERLAY: SOBRE O MODELO
+//═══════════════════════════════════════════════
+const aboutBtn = document.getElementById('aboutBtn');
+const aboutOverlay = document.getElementById('aboutOverlay');
+const aboutClose = document.getElementById('aboutClose');
+
+aboutBtn.addEventListener('click', () => {
+  aboutOverlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+});
+
+function closeAbout() {
+  aboutOverlay.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+aboutClose.addEventListener('click', closeAbout);
+
+aboutOverlay.addEventListener('click', (e) => {
+  if (e.target === aboutOverlay) closeAbout();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && aboutOverlay.classList.contains('show')) closeAbout();
+});
+</script>
+</body>
+</html>
